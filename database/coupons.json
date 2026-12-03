@@ -1,0 +1,141 @@
+{
+    "coupons": [
+        {
+            "code": "CART-7182TWX7",
+            "user_id": "U001",
+            "reason": "price_hesitation",
+            "discount_type": "percentage",
+            "discount_value": 5,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "expired",
+            "created_at": "2026-12-03T18:09:52.876017+00:00",
+            "expires_at": "2026-12-03T18:09:31.499589+00:00"
+        },
+        {
+            "code": "CART-T118F640",
+            "user_id": "U001",
+            "reason": "price_hesitation",
+            "discount_type": "percentage",
+            "discount_value": 5,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "redeemed",
+            "created_at": "2026-12-03T18:11:24.415691+00:00",
+            "expires_at": "2026-12-05T18:11:24.415691+00:00",
+            "redeemed_at": "2026-12-03T18:12:56.492819+00:00"
+        },
+        {
+            "code": "CART-ZBM2I62J",
+            "user_id": "U001",
+            "reason": "high_delivery_fee",
+            "discount_type": "free_shipping",
+            "discount_value": 0,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "active",
+            "created_at": "2026-12-03T18:34:07.206381+00:00",
+            "expires_at": "2026-12-05T18:34:07.206381+00:00"
+        },
+        {
+            "code": "CART-SYMHUW6H",
+            "user_id": "U001",
+            "reason": "price_hesitation",
+            "discount_type": "percentage",
+            "discount_value": 5,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "active",
+            "created_at": "2026-12-03T18:36:59.484746+00:00",
+            "expires_at": "2026-12-05T18:36:59.484746+00:00"
+        },
+        {
+            "code": "CART-XMCSJKOC",
+            "user_id": "U001",
+            "reason": "price_hesitation",
+            "discount_type": "percentage",
+            "discount_value": 5,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "active",
+            "created_at": "2026-12-03T18:37:01.852755+00:00",
+            "expires_at": "2026-12-05T18:37:01.852755+00:00"
+        },
+        {
+            "code": "CART-718AAUXT",
+            "user_id": "U001",
+            "reason": "price_hesitation",
+            "discount_type": "percentage",
+            "discount_value": 5,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "active",
+            "created_at": "2026-12-03T18:37:01.977036+00:00",
+            "expires_at": "2026-12-05T18:37:01.977036+00:00"
+        },
+        {
+            "code": "CART-XF3L0Y1S",
+            "user_id": "U001",
+            "reason": "high_delivery_fee",
+            "discount_type": "free_shipping",
+            "discount_value": 0,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "redeemed",
+            "created_at": "2026-12-03T18:42:16.087486+00:00",
+            "expires_at": "2026-12-05T18:42:16.087486+00:00",
+            "redeemed_at": "2026-12-03T18:42:16.100481+00:00"
+        },
+        {
+            "code": "CART-GL4JX4C7",
+            "user_id": "U001",
+            "reason": "high_delivery_fee",
+            "discount_type": "free_shipping",
+            "discount_value": 0,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "redeemed",
+            "created_at": "2026-12-03T18:47:49.318135+00:00",
+            "expires_at": "2026-12-05T18:47:49.318135+00:00",
+            "redeemed_at": "2026-12-03T18:48:02.377151+00:00"
+        },
+        {
+            "code": "CART-9ZR7BHCI",
+            "user_id": "U001",
+            "reason": "high_delivery_fee",
+            "discount_type": "free_shipping",
+            "discount_value": 0,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "redeemed",
+            "created_at": "2026-12-03T18:48:28.519282+00:00",
+            "expires_at": "2026-12-05T18:48:28.519282+00:00",
+            "redeemed_at": "2026-12-03T18:48:30.822497+00:00"
+        },
+        {
+            "code": "CART-6DEMXQLT",
+            "user_id": "U002",
+            "reason": "price_hesitation",
+            "discount_type": "percentage",
+            "discount_value": 5,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "active",
+            "created_at": "2026-12-03T19:08:43.530507+00:00",
+            "expires_at": "2026-12-05T19:08:43.530507+00:00"
+        },
+        {
+            "code": "CART-XECMZSU4",
+            "user_id": "U003",
+            "reason": "price_hesitation",
+            "discount_type": "percentage",
+            "discount_value": 5,
+            "max_discount": 300,
+            "single_use": true,
+            "status": "redeemed",
+            "created_at": "2026-12-03T19:09:08.235350+00:00",
+            "expires_at": "2026-12-05T19:09:08.235350+00:00",
+            "redeemed_at": "2026-12-03T19:09:08.253061+00:00"
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+
+{
+  "customers": [
+    {
+      "user_id": "U001",
+      "name": "Rahul",
+      "phone": "+919876543210",
+      "email": "rahul@example.com",
+      "preferred_channel": "WhatsApp",
+      "activity_hours": [10, 13, 20],
+      "purchase_count": 5
+    },
+    {
+      "user_id": "U002",
+      "name": "Priya",
+      "phone": "+919876543211",
+      "email": "priya@example.com",
+      "preferred_channel": "Email",
+      "activity_hours": [9, 14, 19],
+      "purchase_count": 3
+    },
+    {
+      "user_id": "U003",
+      "name": "Arun",
+      "phone": "+919876543212",
+      "email": "arun@example.com",
+      "preferred_channel": "WhatsApp",
+      "activity_hours": [11, 18, 21],
+      "purchase_count": 8
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+
+{
+  "products": [
+    {
+      "product_id": "P101",
+      "name": "Wireless Headphones",
+      "category": "Electronics",
+      "price": 1499,
+      "stock": 25,
+      "substitute_ids": ["P102"]
+    },
+    {
+      "product_id": "P102",
+      "name": "Bluetooth Earbuds",
+      "category": "Electronics",
+      "price": 1299,
+      "stock": 18,
+      "substitute_ids": ["P101"]
+    },
+    {
+      "product_id": "P103",
+      "name": "Smart Watch",
+      "category": "Wearables",
+      "price": 2499,
+      "stock": 0,
+      "substitute_ids": ["P104"]
+    },
+    {
+      "product_id": "P104",
+      "name": "Fitness Band",
+      "category": "Wearables",
+      "price": 1799,
+      "stock": 12,
+      "substitute_ids": ["P103"]
+    },
+    {
+      "product_id": "P105",
+      "name": "Bluetooth Speaker",
+      "category": "Electronics",
+      "price": 999,
+      "stock": 30,
+      "substitute_ids": ["P101"]
+    }
+  ]
+}
