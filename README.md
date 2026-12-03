@@ -2,6 +2,12 @@
 
 An intelligent abandoned cart recovery system designed for e-commerce platforms. It analyzes abandoned shopping carts, identifies possible reasons for abandonment, and generates personalized customer recovery messages.
 
+## 🌐 Live Demo
+
+**Try the application here:**
+
+https://cart-recovery-agent-akhilan.streamlit.app
+
 ## 🎯 Project Objective
 
 To reduce shopping cart abandonment by identifying potential issues such as product unavailability, high delivery charges, and price hesitation, then recommending suitable recovery actions.
