@@ -27,13 +27,7 @@ def load_customers():
 
 
 def process_abandoned_cart(payload):
-    """
-    Main abandoned cart recovery agent.
-
-    Validates input, checks inventory, calculates shipping,
-    detects possible abandonment reasons, recommends substitutes,
-    generates coupons and personalized recovery messages.
-    """
+    """Process an abandoned cart and generate recovery recommendations."""
 
     try:
 
@@ -55,13 +49,12 @@ def process_abandoned_cart(payload):
         if not isinstance(items, list) or not items:
             raise ValueError("Cart must contain at least one product.")
 
-        if not timestamp:
+        if not isinstance(timestamp, str) or not timestamp.strip():
             raise ValueError("Cart timestamp is required.")
 
         if pincode is None:
             raise ValueError("Customer pincode is required.")
 
-        # Validate timestamp format
         datetime.fromisoformat(
             timestamp.replace("Z", "+00:00")
         )
@@ -84,7 +77,8 @@ def process_abandoned_cart(payload):
             return {
                 "success": False,
                 "status": "manual_review_required",
-                "message": "Customer not found."
+                "message": "Customer not found.",
+                "notification_status": "not_sent_mock_mode"
             }
 
         # ---------------------------------
@@ -93,7 +87,6 @@ def process_abandoned_cart(payload):
 
         inventory_results = check_inventory(items)
 
-        # Stop processing invalid product information
         invalid_items = [
             item for item in inventory_results
             if item.get("status") in [
@@ -107,26 +100,66 @@ def process_abandoned_cart(payload):
                 "success": False,
                 "status": "manual_review_required",
                 "message": "Invalid product information detected.",
-                "inventory_results": invalid_items
+                "inventory_results": invalid_items,
+                "notification_status": "not_sent_mock_mode"
             }
 
         # ---------------------------------
-        # 4. CALCULATE CART VALUE
+        # 4. CALCULATE CART VALUES
         # ---------------------------------
 
-        cart_total = sum(
+        # Value of all quantities requested by the customer
+        requested_cart_total = sum(
             item["subtotal"]
             for item in inventory_results
         )
+
+        # Only count products whose requested quantities are available
+        fulfillable_items = [
+            item for item in inventory_results
+            if item["status"] == "available"
+        ]
+
+        fulfillable_cart_total = sum(
+            item["subtotal"]
+            for item in fulfillable_items
+        )
+
+        stock_issues = [
+            item for item in inventory_results
+            if item["status"] in [
+                "out_of_stock",
+                "insufficient_stock"
+            ]
+        ]
+
+        order_fulfillable = len(stock_issues) == 0
 
         # ---------------------------------
         # 5. CALCULATE SHIPPING
         # ---------------------------------
 
+        # Use the fulfillable subtotal for the shipping estimate.
+        # Do not present a payable total for an incomplete cart.
+
         shipping_result = calculate_shipping(
             pincode,
-            cart_total
+            fulfillable_cart_total
         )
+
+        shipping_result["estimated_only"] = not order_fulfillable
+
+        if order_fulfillable:
+
+            shipping_result["final_total"] = round(
+                fulfillable_cart_total
+                + shipping_result["delivery_charge"],
+                2
+            )
+
+        else:
+
+            shipping_result["final_total"] = None
 
         # ---------------------------------
         # 6. DETECT ABANDONMENT REASON
@@ -142,7 +175,6 @@ def process_abandoned_cart(payload):
         # 7. RECOMMEND SUBSTITUTE PRODUCTS
         # ---------------------------------
 
-        # IMPORTANT: Define substitutes before generating messages.
         substitutes = recommend_substitutes(
             inventory_results
         )
@@ -202,7 +234,14 @@ def process_abandoned_cart(payload):
 
             "cart": {
                 "items": inventory_results,
-                "cart_total": cart_total
+                "requested_cart_total": round(
+                    requested_cart_total, 2
+                ),
+                "fulfillable_cart_total": round(
+                    fulfillable_cart_total, 2
+                ),
+                "order_fulfillable": order_fulfillable,
+                "stock_issues": stock_issues
             },
 
             "shipping": shipping_result,
@@ -263,24 +302,16 @@ if __name__ == "__main__":
 
     sample_payload = {
         "user_id": "U001",
-
         "items": [
             {
                 "product_id": "P103",
                 "quantity": 1
             }
         ],
-
         "timestamp": "2026-12-03T18:30:00",
-
         "pincode": "600001"
     }
 
     result = process_abandoned_cart(sample_payload)
 
-    print(
-        json.dumps(
-            result,
-            indent=4
-        )
-    )
+    print(json.dumps(result, indent=4))

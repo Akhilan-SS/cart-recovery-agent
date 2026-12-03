@@ -25,13 +25,11 @@ DATABASE_DIR = BASE_DIR / "database"
 # =====================================
 
 def load_json(filename):
-
     with open(
         DATABASE_DIR / filename,
         "r",
         encoding="utf-8"
     ) as file:
-
         return json.load(file)
 
 
@@ -45,7 +43,6 @@ customers = load_json("customers.json")["customers"]
 
 st.markdown("""
 <style>
-
 .main {
     background-color: #f5f7fb;
 }
@@ -60,7 +57,6 @@ st.markdown("""
     border-radius: 12px;
     border: 1px solid #e5e7eb;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -72,7 +68,7 @@ st.markdown("""
 st.title("🛒 Cart Recovery Agent")
 
 st.caption(
-    "AI-powered abandoned cart analysis and "
+    "Abandoned cart analysis and "
     "personalized customer retention system"
 )
 
@@ -100,7 +96,6 @@ customer = customer_options[selected_customer_name]
 col1, col2 = st.columns(2)
 
 with col1:
-
     st.text_input(
         "Customer Name",
         value=customer["name"],
@@ -108,7 +103,6 @@ with col1:
     )
 
 with col2:
-
     st.text_input(
         "Preferred Channel",
         value=customer["preferred_channel"],
@@ -138,17 +132,15 @@ selected_products = st.multiselect(
 cart_items = []
 
 if selected_products:
-
     st.write("Product Quantities")
 
     for product_name in selected_products:
-
         product = product_options[product_name]
 
         quantity = st.number_input(
             f"Quantity - {product['name']}",
             min_value=1,
-            max_value=10,
+            max_value=100,
             value=1,
             key=product["product_id"]
         )
@@ -190,29 +182,30 @@ if st.button(
     type="primary",
     use_container_width=True
 ):
-
     if not cart_items:
-
         st.error("Please select at least one product.")
 
     else:
-
         payload = {
-
             "user_id": customer["user_id"],
-
             "items": cart_items,
-
             "timestamp": timestamp,
-
             "pincode": pincode
-
         }
 
-        result = process_abandoned_cart(payload)
-        st.session_state.pop("coupon_redemption_result", None)
+        try:
+            result = process_abandoned_cart(payload)
 
-        st.session_state["agent_result"] = result
+            st.session_state.pop(
+                "coupon_redemption_result",
+                None
+            )
+
+            st.session_state["agent_result"] = result
+            st.session_state["result_customer_id"] = customer["user_id"]
+
+        except Exception as error:
+            st.error(f"Agent execution failed: {error}")
 
 
 # =====================================
@@ -224,14 +217,57 @@ if "agent_result" in st.session_state:
     result = st.session_state["agent_result"]
 
     st.divider()
-
     st.subheader("Agent Analysis")
 
     if not result["success"]:
 
-        st.error(result.get("error", result.get("message")))
+        st.error(
+            result.get("error", result.get("message", "Analysis failed."))
+        )
 
     else:
+
+        # ---------------------------------
+        # RESULT CUSTOMER
+        # ---------------------------------
+
+        result_customer_id = st.session_state.get(
+            "result_customer_id",
+            customer["user_id"]
+        )
+
+        result_customer = next(
+            (
+                c for c in customers
+                if c["user_id"] == result_customer_id
+            ),
+            customer
+        )
+
+        # ---------------------------------
+        # CART STATUS
+        # ---------------------------------
+
+        cart = result["cart"]
+        shipping = result["shipping"]
+
+        order_fulfillable = cart.get(
+            "order_fulfillable",
+            all(
+                item.get("status") == "available"
+                for item in cart.get("items", [])
+            )
+        )
+
+        requested_cart_total = cart.get(
+            "requested_cart_total",
+            cart.get("cart_total", 0)
+        )
+
+        fulfillable_cart_total = cart.get(
+            "fulfillable_cart_total",
+            requested_cart_total
+        )
 
         # ---------------------------------
         # ABANDONMENT REASON
@@ -239,8 +275,11 @@ if "agent_result" in st.session_state:
 
         analysis = result["abandonment_analysis"]
 
+        st.subheader("Abandonment Analysis")
+
         st.info(
-            f"Detected Reason: {analysis['reason'].replace('_', ' ').title()}"
+            f"Detected Reason: "
+            f"{analysis['reason'].replace('_', ' ').title()}"
         )
 
         st.write("Evidence:", analysis["evidence"])
@@ -251,6 +290,28 @@ if "agent_result" in st.session_state:
         )
 
         # ---------------------------------
+        # ORDER FULFILLMENT STATUS
+        # ---------------------------------
+
+        st.subheader("Order Fulfillment Status")
+
+        if order_fulfillable:
+            st.success(
+                "All requested products and quantities are available."
+            )
+        else:
+            st.warning(
+                "The complete cart cannot currently be fulfilled. "
+                "Unavailable quantities must be resolved before checkout."
+            )
+
+            st.write("Requested cart value:", f"₹{requested_cart_total}")
+            st.write(
+                "Value of available products:",
+                f"₹{fulfillable_cart_total}"
+            )
+
+        # ---------------------------------
         # CART AND SHIPPING METRICS
         # ---------------------------------
 
@@ -259,28 +320,52 @@ if "agent_result" in st.session_state:
         col1, col2, col3 = st.columns(3)
 
         col1.metric(
-            "Cart Value",
-            f"₹{result['cart']['cart_total']}"
+            "Requested Cart Value",
+            f"₹{requested_cart_total}"
         )
 
         col2.metric(
-            "Delivery Charge",
-            f"₹{result['shipping']['delivery_charge']}"
+            "Fulfillable Cart Value",
+            f"₹{fulfillable_cart_total}"
         )
 
         col3.metric(
-            "Final Total",
-            f"₹{result['shipping']['final_total']}"
+            "Delivery Charge",
+            f"₹{shipping['delivery_charge']}"
         )
 
+        if order_fulfillable:
+            final_total = shipping.get("final_total")
+
+            if final_total is None:
+                final_total = (
+                    fulfillable_cart_total
+                    + shipping["delivery_charge"]
+                )
+
+            st.metric(
+                "Final Payable Amount",
+                f"₹{final_total}"
+            )
+        else:
+            st.warning(
+                "Final payable amount is unavailable because "
+                "the complete cart cannot be fulfilled."
+            )
+
+        if shipping.get("estimated_only"):
+            st.caption(
+                "Shipping amount is an estimate, not a confirmed checkout total."
+            )
+
         # ---------------------------------
-        # INVENTORY
+        # INVENTORY VERIFICATION
         # ---------------------------------
 
         st.subheader("Inventory Verification")
 
         st.dataframe(
-            result["cart"]["items"],
+            cart["items"],
             use_container_width=True
         )
 
@@ -290,7 +375,7 @@ if "agent_result" in st.session_state:
 
         st.subheader("Personalized Coupon")
 
-        coupon = result["coupon"]
+        coupon = result.get("coupon")
 
         if coupon:
 
@@ -309,14 +394,13 @@ if "agent_result" in st.session_state:
             )
 
         else:
-
             st.info("No coupon required for this cart.")
 
         # ---------------------------------
         # COUPON REDEMPTION
         # ---------------------------------
 
-        if coupon:
+        if coupon and order_fulfillable:
 
             st.subheader("Redeem Your Coupon")
 
@@ -335,26 +419,35 @@ if "agent_result" in st.session_state:
             if redeem_button:
 
                 try:
-
                     redemption = redeem_coupon(
                         entered_coupon,
-                        customer["user_id"],
-                        result["cart"]["cart_total"],
-                        result["shipping"]["delivery_charge"]
+                        result_customer_id,
+                        fulfillable_cart_total,
+                        shipping["delivery_charge"]
                     )
 
-                    st.session_state["coupon_redemption_result"] = redemption
+                    st.session_state[
+                        "coupon_redemption_result"
+                    ] = redemption
 
-                except (ValueError, FileNotFoundError, json.JSONDecodeError) as error:
+                except (
+                    ValueError,
+                    FileNotFoundError,
+                    json.JSONDecodeError
+                ) as error:
 
-                    st.session_state["coupon_redemption_result"] = {
+                    st.session_state[
+                        "coupon_redemption_result"
+                    ] = {
                         "success": False,
                         "message": str(error)
                     }
 
             if "coupon_redemption_result" in st.session_state:
 
-                redemption = st.session_state["coupon_redemption_result"]
+                redemption = st.session_state[
+                    "coupon_redemption_result"
+                ]
 
                 if redemption["success"]:
 
@@ -378,8 +471,14 @@ if "agent_result" in st.session_state:
                     )
 
                 else:
-
                     st.error(redemption["message"])
+
+        elif coupon and not order_fulfillable:
+
+            st.info(
+                "Coupon redemption is disabled until all requested "
+                "products and quantities are available."
+            )
 
         # ---------------------------------
         # SUBSTITUTE PRODUCTS
@@ -387,7 +486,10 @@ if "agent_result" in st.session_state:
 
         st.subheader("Substitute Recommendations")
 
-        substitutes = result["substitute_recommendations"]
+        substitutes = result.get(
+            "substitute_recommendations",
+            []
+        )
 
         if substitutes:
 
@@ -397,7 +499,6 @@ if "agent_result" in st.session_state:
             )
 
         else:
-
             st.info("No substitute products required.")
 
         # ---------------------------------
@@ -417,7 +518,6 @@ if "agent_result" in st.session_state:
             st.caption(send_time["basis"])
 
         else:
-
             st.warning(send_time["message"])
 
         # ---------------------------------
